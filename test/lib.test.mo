@@ -10,7 +10,7 @@ import VarArray "mo:core/VarArray";
 
 import { bucketSort } "../src/private/bucket";
 import { withStepsRadix } "../src/private/radix";
-import { insertionSortSmall } "../src/private/insertion";
+import { insertionSortSmall; insertionSortSmallMove } "../src/private/insertion";
 import { mergeSort16 } "../src/private/merge16";
 
 // Elements are (key, original index) pairs and the result is compared with the
@@ -142,9 +142,27 @@ func testInsertionSortSmall(n : Nat) {
   } while (next_permutation(p));
 };
 
+func testInsertionSortSmallMove(n : Nat) {
+  let offset = 3;
+  let p = VarArray.tabulate<Nat32>(n, func i = i.toNat32());
+  let id = Array.tabulate<Nat32>(n, func i = i.toNat32());
+  loop {
+    do {
+      let dest = VarArray.repeat<Nat32>(99, n + offset);
+      insertionSortSmallMove(p, dest, func x = x, 0 : Nat32, n.toNat32(), offset.toNat32());
+      for (i in Nat.range(0, offset)) if (dest[i] != 99) Runtime.trap(debug_show dest);
+      if (dest.sliceToArray(offset, n + offset) != id) Runtime.trap(debug_show dest);
+    };
+  } while (next_permutation(p));
+};
+
 func tests() {
-  for (n in Nat.range(3, 8)) {
+  for (n in Nat.range(3, 9)) {
     testInsertionSortSmall(n);
+  };
+
+  for (n in Nat.range(1, 9)) {
+    testInsertionSortSmallMove(n);
   };
 
   for (n in Nat.range(9, 17)) {
@@ -208,6 +226,38 @@ func tests() {
 
   for (n in ns.values()) {
     testSort(n, 2 ** 32, func(a, max) = a.mergeSort());
+  };
+
+  // #default settings and all-zero keys (max = 0) on all sizes
+  let edgeMods : [Nat64] = [1, 16, 2 ** 32];
+  for (n in ns.values()) {
+    for (mod in edgeMods.values()) {
+      testSort(n, mod, func(a, _) = a.radixSort(#default));
+      testSort(n, mod, func(a, _) = a.bucketSort(#default));
+      testSort(n, mod, func(a, max) = a.radixSort(#max max));
+      testSort(n, mod, func(a, max) = a.bucketSort(#max max));
+      testSort(n, mod, func(a, _) = a.mergeSort());
+    };
+  };
+
+  // Larger structured inputs: already sorted, reversed, all equal, and keys at
+  // the top of the Nat32 range
+  let top : Nat32 = 0xFFFF_FFFF;
+  for (n in [17, 100, 2000].values()) {
+    let structured : [[var (Nat32, Nat)]] = [
+      VarArray.tabulate<(Nat32, Nat)>(n, func i = (i.toNat32(), i)),
+      VarArray.tabulate<(Nat32, Nat)>(n, func i = ((n - i : Nat).toNat32(), i)),
+      VarArray.tabulate<(Nat32, Nat)>(n, func i = (top, i)),
+      VarArray.tabulate<(Nat32, Nat)>(n, func i = (top - (i % 3).toNat32(), i)),
+      VarArray.tabulate<(Nat32, Nat)>(n, func i = (if (i % 2 == 0) top else 0, i)),
+    ];
+    for (a in structured.values()) {
+      testOnArray(a, func a = a.radixSort(#default));
+      testOnArray(a, func a = a.bucketSort(#default));
+      testOnArray(a, func a = a.radixSort(#max top));
+      testOnArray(a, func a = a.bucketSort(#max top));
+      testOnArray(a, func a = a.mergeSort());
+    };
   };
 
   // Many buckets of more than 16 equal keys at the last bucket sort level.
