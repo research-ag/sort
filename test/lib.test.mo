@@ -13,6 +13,8 @@ import { withStepsRadix } "../src/private/radix";
 import { insertionSortSmall } "../src/private/insertion";
 import { mergeSort16 } "../src/private/merge16";
 
+// Elements are (key, original index) pairs and the result is compared with the
+// stable `sortInPlace`, so these checks also verify that the sorts are stable.
 func testOnArray(array : [var (Nat32, Nat)], f : [var (Nat32, Nat)] -> ()) {
   let a = array.clone();
   let b = array.clone();

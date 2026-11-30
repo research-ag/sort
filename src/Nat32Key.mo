@@ -8,8 +8,8 @@
 /// high bits and run faster.
 ///
 /// All three sorts accept arrays whose length fits in a `Nat32` — i.e. up to
-/// `2 ** 32 - 1` elements. They are not guaranteed to be stable: elements with
-/// equal keys may be reordered relative to each other.
+/// `2 ** 32 - 1` elements. All three are stable: elements with equal keys keep
+/// their relative order.
 ///
 /// ```motoko name=import
 /// import Sort "mo:sort/Nat32Key";
