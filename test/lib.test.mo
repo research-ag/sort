@@ -208,6 +208,15 @@ func tests() {
     testSort(n, 2 ** 32, func(a, max) = a.mergeSort());
   };
 
+  // Many buckets of more than 16 equal keys at the last bucket sort level.
+  // Each such bucket used to copy the whole parent range instead of only
+  // itself, which made this input quadratic.
+  for ((n, distinct) in [(5000, 250), (5000, 50), (1000, 20)].values()) {
+    let a = VarArray.tabulate<(Nat32, Nat)>(n, func i = ((i * 7919 % distinct).toNat32(), i));
+    testOnArray(a, func a = a.bucketSort(#max((distinct - 1 : Nat).toNat32())));
+    testOnArray(a, func a = a.bucketSort(#default));
+  };
+
   let arrays : [[var (Nat32, Nat)]] = [
     // empty
     [var],
