@@ -14,3 +14,8 @@ skills-lock.json
 dfx.json
 icp.yaml
 build/
+.idea/
+.vscode/
+.junie/
+.claude/
+.copilot/
