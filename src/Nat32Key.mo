@@ -26,9 +26,9 @@ module {
   ///
   /// - `#default` — no upper bound assumed; the algorithm considers the full
   ///   32-bit key range.
-  /// - `#max m` — the caller asserts that every element's key satisfies
-  ///   `key(elem) <= m`. A tight bound makes the sort faster because fewer
-  ///   high bits need to be processed. If any key exceeds `m`, the result is
+  /// - `#max m` — the caller asserts that every element's key is at most
+  ///   `m`. A tight bound makes the sort faster because fewer high bits need
+  ///   to be processed. If any key exceeds `m`, the result is
   ///   undefined and the function may trap.
   public type Settings = {
     #default;
@@ -44,7 +44,6 @@ module {
   /// delegates here).
   ///
   /// ```motoko include=import
-  /// import Array "mo:core/Array";
   /// import VarArray "mo:core/VarArray";
   ///
   /// type User = { id : Nat32; name : Text };
@@ -58,7 +57,7 @@ module {
   ///
   /// users.mergeSort<User>(func(user) = user.id);
   ///
-  /// Array.fromVarArray(VarArray.map(users, func(user) = user.name)) == ["David", "Bob", "Charlie", "Alice"]
+  /// users.map(func(user) = user.name).toArray() == ["David", "Bob", "Charlie", "Alice"]
   /// ```
   ///
   /// Traps if `self.size() > 2 ** 32 - 1`.
@@ -69,15 +68,14 @@ module {
   /// Sorts `self` in place by `key` using bucket sort.
   ///
   /// `settings` is either `#default` (no upper bound on keys) or `#max m`
-  /// (every key is `<= m`). Supplying a tight `#max` makes the sort faster
+  /// (every key is at most `m`). Supplying a tight `#max` makes the sort faster
   /// by limiting the number of bits that have to be partitioned.
   ///
   /// Allocates an auxiliary buffer the same size as `self`. Small arrays
-  /// (`self.size() <= 16`) bypass bucketing and use insertion/merge sort
+  /// (at most 16 elements) bypass bucketing and use insertion/merge sort
   /// internally.
   ///
   /// ```motoko include=import
-  /// import Array "mo:core/Array";
   /// import VarArray "mo:core/VarArray";
   ///
   /// type User = { id : Nat32; name : Text };
@@ -91,7 +89,7 @@ module {
   ///
   /// users.bucketSort<User>(func(user) = user.id, #max 101);
   ///
-  /// Array.fromVarArray(VarArray.map(users, func(user) = user.name)) == ["David", "Bob", "Charlie", "Alice"]
+  /// users.map(func(user) = user.name).toArray() == ["David", "Bob", "Charlie", "Alice"]
   /// ```
   ///
   /// Traps if `self.size() > 2 ** 32 - 1`. If `settings = #max m` and any
@@ -112,15 +110,14 @@ module {
   /// Sorts `self` in place by `key` using radix sort.
   ///
   /// `settings` is either `#default` (no upper bound on keys) or `#max m`
-  /// (every key is `<= m`). A tight `#max` lets radix sort use fewer passes.
+  /// (every key is at most `m`). A tight `#max` lets radix sort use fewer passes.
   /// If the chosen parameters would require more than three passes, this
   /// function delegates to `mergeSort` instead.
   ///
   /// Allocates an auxiliary buffer the same size as `self`. Small arrays
-  /// (`self.size() <= 8`) bypass radix and use insertion sort internally.
+  /// (at most 8 elements) bypass radix and use insertion sort internally.
   ///
   /// ```motoko include=import
-  /// import Array "mo:core/Array";
   /// import VarArray "mo:core/VarArray";
   ///
   /// type User = { id : Nat32; name : Text };
@@ -134,7 +131,7 @@ module {
   ///
   /// users.radixSort<User>(func(user) = user.id, #max 101);
   ///
-  /// Array.fromVarArray(VarArray.map(users, func(user) = user.name)) == ["David", "Bob", "Charlie", "Alice"]
+  /// users.map(func(user) = user.name).toArray() == ["David", "Bob", "Charlie", "Alice"]
   /// ```
   ///
   /// Traps if `self.size() > 2 ** 32 - 1`. If `settings = #max m` and any

@@ -1,5 +1,10 @@
 # Sort changelog
 
+## 0.0.4
+
+- Fixed `bucketSort` becoming quadratic on inputs with many large buckets of equal keys: each such bucket copied the whole parent range instead of only itself. Output was already correct.
+- Fixed module docs: all three sorts are stable.
+
 ## 0.0.3
 
 - Bumped `core` dependency from `2.5.0` to `2.6.2`

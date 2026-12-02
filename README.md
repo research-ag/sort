@@ -91,7 +91,6 @@ The library provides three sorting functions: `mergeSort`, `radixSort`, and `buc
 
 ```motoko
 import Sort "mo:sort/Nat32Key";
-import Array "mo:core/Array";
 import VarArray "mo:core/VarArray";
 
 // Example with a custom type
@@ -129,7 +128,7 @@ users.bucketSort<User>(#max 101);
 users.mergeSort<User>();
 
 // The 'users' array is now sorted in-place
-Array.fromVarArray(VarArray.map(users, func(user) = user.name)) == ["David", "Bob", "Charlie", "Alice"];
+users.map(func(user) = user.name).toArray() == ["David", "Bob", "Charlie", "Alice"];
 
 ```
 
