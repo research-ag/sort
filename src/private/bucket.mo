@@ -168,8 +168,8 @@ module {
         if (newBits == 0) {
           // no sort bits left, all keys in bucket are equal
           if (not odd) {
-            var i = from;
-            while (i < to) {
+            var i = newFrom;
+            while (i < newTo) {
               let ii = Prim.nat32ToNat(i);
               array[ii] := buffer[ii];
               i +%= 1;
